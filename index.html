@@ -1,0 +1,263 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>세관전자택 X-Ray 판독정보</title>
+<link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-192.png">
+<meta name="theme-color" content="#0b3a6e">
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#000;color:#fff;font-family:"맑은 고딕",system-ui,sans-serif;font-size:15px;-webkit-text-size-adjust:100%}
+header{background:#12203a;padding:8px 12px;display:flex;align-items:center;gap:10px;position:sticky;top:0;z-index:5}
+header img{width:44px;height:44px;border-radius:10px}
+header h1{font-size:18px;margin:0;line-height:1.2}header small{color:#8fd19e;font-size:12px}
+header .sp{flex:1}
+header button{background:none;border:0;color:#fff;font-size:24px;padding:6px 8px}
+#bar{background:#000;padding:6px 12px;display:flex;align-items:center;gap:10px;border-bottom:1px solid #333}
+#bar .t{font-size:11px;color:#bbb}#bar .n{font-size:22px;color:#ffd84a;font-weight:bold}
+#bar button{background:#1f3b2b;color:#6fe08c;border:1px solid #2f6b44;border-radius:8px;font-size:20px;padding:6px 12px}
+#sel{font-size:12px;color:#aaa;padding:4px 12px;background:#0a0a0a}
+.hd,.row{display:grid;grid-template-columns:14% 19% 1fr 13% 14% 15%;gap:2px;padding:6px 8px;align-items:center}
+.hd{background:#2a2a2a;font-size:11px;color:#ccc;text-align:center;position:sticky;top:60px;z-index:4;border-bottom:1px solid #555}
+.hd span.r{color:#ff6b6b}
+.row{border-bottom:1px solid #222;font-size:15px;text-align:center;line-height:1.3}
+.row:nth-child(odd){background:#161616}.row:nth-child(even){background:#232323}
+.row .a{color:#fff}.row .b{color:#ff6b6b}.row .b.same{color:#ff6b6b;opacity:.55}
+.row .fl{color:#6fe08c;font-weight:bold;font-size:16px}.row.grp{cursor:pointer}.row .tg{color:#ffd84a;font-size:12px;font-weight:bold}.row.sub{background:#0d1b2a!important;padding-top:3px;padding-bottom:3px}.row.sub .fl{font-size:14px}.row.sub .a,.row.sub .b,.row.sub .ld,.row.sub .l,.row.sub .dest,.row.sub .tm,.row.sub .c{opacity:.55}#bar #tgall{margin-left:auto;background:#1e293b;color:#ffd84a;border:1px solid #334155;border-radius:8px;font-size:13px;padding:8px 8px}#bar #tgall+#rf{margin-left:6px}#bar #tgall.on{background:#ffd84a;color:#000;border-color:#ffd84a;font-weight:bold}.row .cs{color:#fff;font-weight:normal;font-size:13px}
+.row .dest{font-size:13px;color:#ddd}
+.actrow{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:8px 10px;background:#0d1b2a;border-bottom:1px solid #222}.actrow .al{color:#ffd84a;font-size:13px;font-weight:bold}.actrow .ab{background:#15803d;color:#fff;border:0;border-radius:10px;font-size:20px;font-weight:bold;padding:10px 18px;min-width:76px}
+.row .tm{color:#b36bff;font-weight:bold}.row .c,.row.sub .c{color:#fff!important;font-size:17px!important;font-weight:bold!important;line-height:1.15!important;letter-spacing:0!important;opacity:1!important}.row .tm{font-size:12px;line-height:1.2}.row .wkr{font-size:11px;line-height:1.25;font-weight:normal;word-break:keep-all}.wk{color:#ffd84a}.wk.dn{color:#9ca3af}.row.sub .cs,.row.sub .cs2{color:#ffd84a;opacity:1}.row.sub .c,.row.sub .ld,.row.sub .l,.row.sub .wkr{opacity:1}.row.sub .c{color:#fff}.row .bg .ld{color:#fff;font-size:15px}.row{border-left:5px solid transparent}.row.s-wait{border-left-color:#9ca3af}.row.s-land{border-left-color:#60a5fa}.row.s-bf{border-left-color:#fbbf24}.row.s-bl{border-left-color:#4ade80}.row.s-cnl{border-left-color:#ef4444}.hd{padding-left:13px}
+.row .bg{font-size:12px;color:#ccc}.row .bg .f{color:#ff6b6b}
+.row .bg .l{color:#ff6b6b}
+.st{border-radius:6px;padding:3px 0;font-size:12px;font-weight:bold;color:#000}
+.s-wait{background:#9ca3af}.s-land{background:#60a5fa}.s-bf{background:#fbbf24}.s-bl{background:#4ade80}.s-cnl{background:#ef4444;color:#fff}
+.chg{display:block;font-size:10px;background:#b45309;color:#fff;border-radius:4px;margin-top:2px;padding:0 3px}
+#empty{padding:30px;text-align:center;color:#999}
+.win{position:fixed;inset:0;background:#000c;z-index:50;display:flex;align-items:flex-end;justify-content:center}
+.win[hidden]{display:none}
+.wbox{background:#fff;color:#111;width:100%;max-width:560px;max-height:92vh;border-radius:14px 14px 0 0;display:flex;flex-direction:column}
+.wbar{display:flex;align-items:center;padding:12px 14px;border-bottom:1px solid #ddd;font-size:17px}.wbar b{flex:1}
+.wbar button{background:#e5e7eb;border:0;border-radius:8px;padding:6px 12px;font-size:14px}
+.wbody{padding:12px 14px 24px;overflow:auto}
+.wbody h3{margin:14px 0 6px;font-size:15px;color:#0b3a6e}
+.wbody label{display:flex;align-items:center;gap:8px;margin:7px 0}
+.wbody input[type=checkbox]{width:22px;height:22px;flex:0 0 auto}
+.wbody select,.wbody input[type=text],.wbody input[type=password],.wbody input[type=number]{width:100%;padding:9px;font-size:15px;border:1px solid #bbb;border-radius:8px}
+.wbody input[type=number]{width:80px}
+.wbody button.p{width:100%;padding:11px;font-size:15px;border:0;border-radius:8px;background:#0b3a6e;color:#fff;margin:6px 0}
+.cars{display:flex;flex-wrap:wrap;gap:6px}.cars span{min-width:46px;text-align:center;padding:8px 0;border:1px solid #999;border-radius:8px;background:#f3f4f6;font-size:15px}
+.cars span.on{background:#0b3a6e;color:#fff;border-color:#0b3a6e}
+small.g{color:#666}
+#almbar{position:fixed;left:0;right:0;top:0;z-index:99999;background:#b91c1c;color:#fff;padding:8px 10px;font-size:14px;line-height:1.5;box-shadow:0 2px 8px #0006;max-height:40vh;overflow:auto}
+#almbar[hidden]{display:none}
+#almbar button{margin:6px 0 0;padding:6px 18px;background:#fff;color:#b91c1c;font-weight:bold;border:0;border-radius:6px}
+#msg{padding:6px 12px;font-size:12px;color:#f87171}
+</style></head><body>
+<header><img src="icon-192.png" alt=""><div><h1>세관전자택 X-Ray 판독정보</h1><small>관세청 · 인천공항 도착 · 수하물 수취대 · X1</small></div><div class="sp"></div><button id="minst" title="홈 화면에 설치" hidden style="font-size:14px;background:#15803d;border-radius:8px;padding:6px 10px">📲 설치</button><button id="mset" title="설정">⚙</button></header>
+<div id="bar"><div><div class="t">수하물 수취대</div><div class="n" id="carsum">-</div></div><div class="t" id="upd" style="flex:1;text-align:center"></div><button id="tgall" title="투입구(작업자·작업시간) 전체 펼치기/접기">투입구</button><button id="rf" title="새로고침">⟳</button></div>
+<div id="sel"></div><div id="msg"></div>
+<div class="hd"><div>도착시간<br><span class="r">변경시간</span></div><div>편명</div><div>출발지</div><div>터미널</div><div>캐로셀<br><span style="color:#ffd84a">작업자</span></div><div>착륙시간<br><span class="r">투입종료</span></div></div>
+<div id="list"></div><div id="empty" hidden>조건에 맞는 항공편이 없습니다.<br>⚙ 설정에서 터미널·수취대·드라이브 연동을 확인하세요.</div>
+
+<div class="win" id="win" hidden><div class="wbox"><div class="wbar"><b>⚙ 설정</b><button id="wclose">닫기</button></div><div class="wbody">
+<h3>조회 대상</h3>
+<label>공항 <select id="airport"><option value="ICN">인천국제공항 (ICN)</option></select></label>
+<label>터미널 <select id="term"><option value="P01">제1여객터미널 (P01)</option><option value="P02">탑승동 (P02)</option><option value="P03">제2여객터미널 (P03)</option><option value="">전체</option></select></label>
+<div>캐로셀(수취대) <small class="g">· 여러 개 선택 가능, 선택 없음 = 전체</small></div><div class="cars" id="cars"></div>
+<h3>표시할 항공기 상태</h3>
+<label><input type="checkbox" id="s_wait"> 대기 (착륙 전)</label>
+<label><input type="checkbox" id="s_land"> 착륙 (수하물 시작 전)</label>
+<label><input type="checkbox" id="s_bf"> 수하물 시작</label>
+<label><input type="checkbox" id="s_bl"> 수하물 종료 <small class="g">(당일 자료는 계속 표시)</small></label>
+<h3>🔔 알람</h3>
+<label><input type="checkbox" id="a_on"> <b>알람 사용</b> <small class="g">(화면이 열려 있는 동안 소리·진동·배너, 3회 울림)</small></label>
+<label><input type="checkbox" id="a_est"> 변경시간 변경</label>
+<label><input type="checkbox" id="a_car"> 캐로셀 변경</label>
+<label><input type="checkbox" id="a_land"> 착륙</label>
+<label><input type="checkbox" id="a_sys"> 시스템 알림도 사용 <small class="g">(브라우저 허용 필요)</small></label>
+<button class="p" id="a_test">알람 테스트 (소리·진동 허용 확인)</button>
+<h3>자동 갱신</h3>
+<label><input type="checkbox" id="auto"> 자동 갱신 <select id="every" style="width:auto"><option value="2">2분</option><option value="3">3분</option><option value="5">5분</option><option value="10">10분</option></select> 마다</label>
+<small class="g">항공 자료는 수집 PC가 3~5분마다 드라이브 DB에 올립니다. 앱은 그 자료만 읽으므로 인증키가 필요 없습니다.</small>
+<h3>드라이브 연동 (필수)</h3>
+<input type="text" id="gsurl" autocomplete="off" placeholder="드라이브 연동 주소 (https://script.google.com/…/exec)">
+<input type="password" id="gstok" autocomplete="off" placeholder="조회용 비밀번호" style="margin-top:6px">
+<small class="g">항공 자료·작업자·투입구가 모두 이 연동에서 옵니다(<span style="color:#d4a800">노랑</span>=작업 중, 회색=작업 종료). 편을 누르면 투입구별 작업자·작업시작/종료가 펼쳐집니다. 조회만 가능하고 수정은 못 합니다. 관리자가 보낸 설치 링크로 들어오면 자동으로 입력됩니다.</small>
+<button class="p" id="save">저장하고 조회</button>
+<button class="p" id="inst" hidden style="background:#15803d">📲 홈 화면에 설치</button>
+<p id="iosnote" hidden><small class="g">아이폰: 사파리 하단의 공유 버튼 → "홈 화면에 추가"를 누르세요.</small></p>
+<h3>설치 링크 보내기</h3>
+<button class="p" id="share" style="background:#7c3aed">🔗 설치 링크 만들기·보내기</button>
+<small class="g">터미널·수취대·드라이브 연동 설정이 담긴 링크를 만듭니다. 받는 사람은 열어서 설치하기만 하면 됩니다(공공데이터 인증키 불필요).</small>
+<p><small class="g">앱·브라우저를 닫거나 화면이 꺼져 있으면 알람이 울리지 않습니다. 같은 알람은 한 번만 울립니다. 이 앱은 조회 전용입니다.</small></p>
+</div></div></div>
+<div id="almbar" hidden><div id="almlist"></div><button id="almok">확인</button></div>
+<script>
+const $=id=>document.getElementById(id),esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const CARS={P01:[1,2,3,4,5,6,7,8,15,16,17,18,19,20,21,22,23],P02:[7,8,9,10,11,12,13,14,15,16],P03:Array.from({length:20},(_,i)=>i+1)};
+const TERMN={P01:'터미널1',P02:'탑승동',P03:'터미널2'};
+const DEF={airport:'ICN',term:'P03',cars:[],st:{wait:true,land:true,bf:true,bl:true},hide:60,gs:{url:'',tok:''},alm:{on:false,est:true,car:true,land:true,sys:false},auto:true,every:3};
+function load(){try{const c=JSON.parse(localStorage.getItem('xray.cfg')||'{}');return {...DEF,...c,st:{...DEF.st,...(c.st||{})},alm:{...DEF.alm,...(c.alm||{})}}}catch(e){return {...DEF}}}
+let cfg=load();const store=()=>{try{localStorage.setItem('xray.cfg',JSON.stringify(cfg))}catch(e){}};
+const fmtHM=s=>/^\d{12}/.test(s||'')?s.slice(8,10)+s.slice(10,12):'';
+const fmtFull=s=>/^\d{12}/.test(s||'')?s.slice(4,6)+'/'+s.slice(6,8)+' '+s.slice(8,10)+':'+s.slice(10,12):'';
+const toD=s=>new Date(+s.slice(0,4),+s.slice(4,6)-1,+s.slice(6,8),+s.slice(8,10),+s.slice(10,12));
+const statOf=r=>/결항|CNL/.test(r.remark||'')?'cnl':r.bagLast?'bl':r.bagFirst?'bf':r.land?'land':'wait';
+const STN={wait:'대기',land:'착륙',bf:'수하물시작',bl:'수하물종료',cnl:'결항'};
+const WORKLOG_URL='https://egkauto-sky.github.io/worklog/';
+const DESKS={
+ P01:['1A','1B','2A','2B','3A','3B','4A','4B','5A','5B','6A','6B','7A(PA)','7B(PA)','8A(PA)','8B(PA)','15A(PA)','15B(PA)','16A(PA)','16B(PA)','17A','17B','18A','18B','19A','19B','20A','20B','21A','21B','22A','22B','23A','23B'],
+ P02:['7A(CA)','7B(CA)','8A(CA)','8B(CA)','9A','9B','10A','10B','11A','11B','12A','12B','13A','13B','14A','14B','15A(CA)','15B(CA)','16A(CA)','16B(CA)'],
+ P03:['1A','1B','2A','2B','3A','3B','4A','4B','5A','5B','6A','6B','6C','7A','7B','8A','8B','9A','9B','10A','10B','11A','11B','12A','12B','13A','13B','14A','14B','15A','15B','15C','16A','16B','17A','17B','18A','18B','19A','19B','20A','20B']};
+const desksOf=r=>(DESKS[r.term]||[]).filter(d=>Number((d.match(/\d+/)||[])[0])===Number(r.car));
+const expanded=new Set();let expAll=false;
+let data=[],prev=null,chgMark=new Map(),lastUpd='';
+// ---- 항공 자료: 수집 PC가 드라이브 DB(항공스냅샷)에 올린 값을 읽기 전용으로 조회 (앱에는 공공데이터 인증키가 필요 없음) ----
+let snapSt=null;
+const pad2=n=>String(n).padStart(2,'0');
+async function fetchSnap(){
+  const g=cfg.gs||{};if(!g.url||!g.tok)throw new Error('⚙ 설정에 드라이브 연동 주소와 비밀번호를 입력하세요.');
+  const d=new Date(),day=''+d.getFullYear()+pad2(d.getMonth()+1)+pad2(d.getDate());
+  let res;try{res=await fetch(g.url,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({token:g.tok,action:'cinfo_snap',from:day+'0000',to:day+'2359'})})}catch(e){throw new Error('접속 실패('+e.message+')')}
+  let j;try{j=JSON.parse(await res.text())}catch(e){throw new Error('응답 형식 이상(연동 주소·배포 확인)')}
+  if(!j.ok)throw new Error(j.error||'응답 이상');if(!Array.isArray(j.rows)||j.ver<4)throw new Error('드라이브 Code.gs가 예전 버전입니다(새 버전 배포 필요)');
+  snapSt=j.status||null;
+  return j.rows.map(a=>({sch:a[0]||'',flight:a[1]||'',term:a[2]||'',est:a[3]||'',land:a[4]||'',bagFirst:a[5]||'',bagLast:a[6]||'',car:String(a[7]||''),remark:a[8]||'',prevCar:a[9]||'',dest:a[10]||'',cs:a[11]||'',airline:''}))
+}
+function snapLine(){   // 수집 PC 상태: 마지막 갱신 시각, 10분 넘게 멈추면 경고
+  const st=snapSt;if(!st||!st.at)return{t:'수집 PC 상태 정보 없음(수집기 v2 설치 전이면 정상)',bad:false};
+  const age=Math.max(0,Math.round((Date.now()-new Date(st.at.replace(' ','T')+'+09:00'))/60000)),hm=st.at.slice(11,16);
+  if(st.quota)return{t:'⚠ 수집 PC가 호출 한도 초과로 멈춤 (마지막 '+hm+') — 자정 이후 자동 재개',bad:true};
+  if(!st.ok)return{t:'⚠ 수집 오류: '+(st.msg||'알 수 없음')+' (마지막 성공 이후 '+age+'분)',bad:true};
+  if(age>10)return{t:'⚠ 자료 수집이 '+age+'분째 갱신되지 않았습니다 — 수집 PC 확인 (마지막 '+hm+')',bad:true};
+  return{t:'자료 갱신 '+hm+' ('+age+'분 전)',bad:false}}
+// ---- 작업자(드라이브 DB): 근무일지 앱이 저장한 일지·배정 탭을 읽기 전용으로 조회 ----
+let wk=new Map(),wkAt=0,wkMsg='',wkErr=false;
+const mdhm=s=>s.slice(4,6)+'/'+s.slice(6,8)+' '+s.slice(8,10)+':'+s.slice(10,12);
+async function fetchWorkers(force){
+  const g=cfg.gs||{};if(!g.url||!g.tok){wk=new Map();wkMsg='⚠ 작업자·투입구가 안 보이면: ⚙ 설정 → 「작업자 표시」에 드라이브 주소와 비밀번호를 입력하세요.';wkErr=true;return}
+  if(!force&&Date.now()-wkAt<120000)return;wkAt=Date.now();
+  try{const res=await fetch(g.url,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({token:g.tok,action:'cinfo_workers'})});
+    const txt=await res.text();let j;try{j=JSON.parse(txt)}catch(e){throw new Error('응답 형식 이상')}
+    if(!j.ok)throw new Error(j.error||'응답 이상');
+    const m=new Map();for(const [f,sc,t,w,st,en,dk] of j.rows){const k=f+'|'+sc+'|'+t;let o=m.get(k);if(!o)m.set(k,o=[]);if(!o.some(x=>x.w===w&&x.desk===dk))o.push({w,st,en,desk:dk})}
+    for(const o of m.values())o.sort((a,b)=>String(a.desk).localeCompare(String(b.desk),'ko',{numeric:true}));
+    wk=m;wkErr=false;wkMsg='작업자 기록 '+j.rows.length+'건 불러옴 ('+(j.at||'')+')'}catch(e){wkErr=true;wkMsg='작업자 조회 불가('+e.message+')'}}
+const wkList=r=>r.sch?(wk.get(r.flight+'|'+mdhm(r.sch)+'|'+r.term)||[]):[];
+const wkOf=r=>{const l=wkList(r),seen=new Set(),h=l.filter(x=>!seen.has(x.w)&&seen.add(x.w)).map(x=>`<span class="wk${l.filter(y=>y.w===x.w).every(y=>y.en)?' dn':''}">${esc(x.w)}</span>`).join(' ');return h?`<div class="wkr">${h}</div>`:''};
+const keyOf=r=>r.flight+'|'+r.sch;
+const inScope=r=>(!cfg.term||r.term===cfg.term)&&(!cfg.cars.length||cfg.cars.includes(Number(r.car)));
+function diffAlarms(newData){
+  const msgs=[],now=Date.now();
+  if(prev){
+    for(const r of newData){const o=prev.get(keyOf(r));if(!o||!inScope(r)&&!inScope(o))continue;
+      if(r.est&&o.est&&r.est!==o.est){chgMark.set(keyOf(r),{t:now,txt:'변경시간'});if(cfg.alm.est&&inScope(r))msgs.push(`${r.flight} 변경시간 ${fmtHM(o.est)} → ${fmtHM(r.est)}`)}
+      if(r.car!==o.car&&(r.car||o.car)){chgMark.set(keyOf(r),{t:now,txt:'수취대 '+(o.car||'-')+'→'+(r.car||'-')});
+        if(cfg.alm.car&&(inScope(r)||inScope(o)))msgs.push(`${r.flight} 캐로셀 ${o.car||'-'} → ${r.car||'-'}`)}
+      if(r.land&&!o.land&&cfg.alm.land&&inScope(r))msgs.push(`${r.flight} 착륙 ${fmtHM(r.land)}`)}
+  }
+  prev=new Map(newData.map(r=>[keyOf(r),r]));return msgs}
+function render(){
+  const now=Date.now(),on=cfg.st;let rows=data.filter(inScope);
+  rows=rows.filter(r=>{const s=statOf(r);if(s==='cnl')return true;
+    if(s==='bl')return !!on.bl;
+    return !!on[s]});
+  rows.sort((a,b)=>(a.est||a.sch).localeCompare(b.est||b.sch));
+  rows=rows.filter(r=>r.cs!=='Slave');   // 코드쉐어 편은 표시하지 않음(대표편만)
+  const html=[];
+  const one=(r,n)=>{
+    const s=statOf(r),m=chgMark.get(keyOf(r)),ch=m&&now-m.t<30*60000?`<span class="chg">${esc(m.txt)}</span>`:'';
+    const same=r.est&&r.est===r.sch,g=r.flight+'|'+r.sch;
+    return `<div class="row s-${s}${n?' grp':''}"${n?` data-g="${esc(g)}"`:''}><div><div class="a">${fmtHM(r.sch)||'-'}</div><div class="b ${same?'same':''}">${fmtHM(r.est)||'-'}</div></div>
+<div><div class="fl">${esc(r.flight)}</div>${ch}</div>
+<div class="dest">${esc(r.dest||'')}</div>
+<div class="tm">${esc(TERMN[r.term]||r.term)}</div><div><div class="c">${esc(r.car||'-')}</div>${wkOf(r)}</div>
+<div class="bg"><div class="ld">${fmtHM(r.land)||'-'}</div><div class="l">${fmtHM(r.bagLast)||'-'}</div></div></div>`};
+  const sub=x=>`<div class="row sub"><div></div><div></div><div></div><div class="tm cs2">투입구</div><div><div class="c">${esc(x.desk||'-')}</div><div class="wkr"><span class="wk${x.en?' dn':''}">${esc(x.w)}</span></div></div>
+<div class="bg"><div class="ld">${esc(x.st||'-')}</div><div class="l">${esc(x.en||'-')}</div></div></div>`;
+  const act=(r,ds)=>`<div class="actrow"><span class="al">근무일지 작성</span>${ds.map(d=>`<button type="button" class="ab" data-add="${esc([r.flight,r.sch,r.est||'',r.term,d].join('|'))}">${esc(d)}</button>`).join('')}</div>`;
+  for(const r of rows){
+    const list=wkList(r);
+    const ds=desksOf(r),open=expanded.has(r.flight+'|'+r.sch);
+    html.push(one(r,list.length||ds.length));
+    if(list.length&&(open||expAll))list.forEach(x=>html.push(sub(x)));
+    if(open&&ds.length)html.push(act(r,ds))}
+  $('list').innerHTML=html.join('');$('empty').hidden=!!html.length;
+  $('carsum').textContent=cfg.cars.length?cfg.cars.join(', '):'전체';
+  $('sel').textContent=`${cfg.airport==='ICN'?'인천공항':cfg.airport} · ${cfg.term?TERMN[cfg.term]:'전체 터미널'} · 수취대 ${cfg.cars.length?cfg.cars.join(','):'전체'} · ${html.length}편`;
+  $('upd').textContent=lastUpd?lastUpd+' 업데이트':''}
+const dayKey=()=>new Date().toLocaleDateString('sv-SE').replace(/-/g,'');
+function mergeDay(nd){   // 오늘(예정일 기준) 자료는 API에서 빠져도 이 기기에 보관해 계속 표시
+  const today=dayKey();let old=[];
+  try{const o=JSON.parse(localStorage.getItem('xray.day')||'{}');if(o.d===today)old=o.rows||[]}catch(e){}
+  const seen=new Set(nd.map(r=>r.flight+'|'+r.sch)),out=nd.slice();
+  for(const r of old)if(!seen.has(r.flight+'|'+r.sch)&&(r.sch||'').slice(0,8)===today)out.push(r);
+  try{localStorage.setItem('xray.day',JSON.stringify({d:today,rows:out.filter(r=>(r.sch||'').slice(0,8)===today)}))}catch(e){}
+  return out}
+let busy=false,scrolled=false;
+function goNow(){   // 처음 열 때: 이미 끝난 편은 위로 두고, 지금 진행 중인 첫 편이 머리글 바로 아래에 오게 이동
+  const rs=[...document.querySelectorAll('#list .row')],t=rs.find(e=>!e.classList.contains('s-bl')&&!e.classList.contains('s-cnl'));
+  if(t)window.scrollTo(0,Math.max(0,t.getBoundingClientRect().top+scrollY-112))}
+let lastFetch=0;
+const gsOK=()=>!!(cfg.gs&&cfg.gs.url&&cfg.gs.tok);
+async function refresh(manual){if(busy)return;busy=true;$('rf').style.opacity=.5;
+  try{const nd=await fetchSnap();lastFetch=Date.now();await fetchWorkers(manual);const msgs=diffAlarms(nd);data=mergeDay(nd);lastUpd=new Date().toLocaleString('sv-SE').replace(/-/g,'.').slice(0,19);
+    const sl=snapLine();$('msg').textContent=sl.t+(wkMsg&&wkErr?' · '+wkMsg:'');$('msg').style.color=(sl.bad||wkErr)?'#f87171':'#7c8794';
+    render();if(cfg.alm.on)almFire(msgs);if(!scrolled){scrolled=true;goNow()}}
+  catch(e){$('msg').textContent=(manual?'조회 실패: ':'자동 갱신 실패: ')+e.message;$('msg').style.color='#f87171';if(!gsOK())openWin()}
+  finally{busy=false;$('rf').style.opacity=1}}
+// ---- 알람 ----
+let ctx=null,msgs=[];
+function beep(){   // 알람 1건당 3회 반복(소리+진동)
+  try{ctx=ctx||new (window.AudioContext||window.webkitAudioContext)();if(ctx.state==='suspended')ctx.resume();
+    for(let k=0;k<3;k++)[0,.28,.56].forEach(t=>{const T=k*1.5+t,o=ctx.createOscillator(),g=ctx.createGain();o.type='square';o.frequency.value=t===.28?660:880;g.gain.value=.25;o.connect(g);g.connect(ctx.destination);o.start(ctx.currentTime+T);o.stop(ctx.currentTime+T+.2)})}catch(e){}
+  try{navigator.vibrate&&navigator.vibrate([300,120,300,120,300,600,300,120,300,120,300,600,300,120,300,120,300])}catch(e){}}
+document.addEventListener('pointerdown',()=>{try{if(ctx&&ctx.state==='suspended')ctx.resume()}catch(e){}},true);
+const hm=()=>{const d=new Date();return String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0')};
+function almFire(list){if(!list.length)return;list.forEach(m=>msgs.push(hm()+' '+m));msgs=msgs.slice(-12);
+  $('almlist').innerHTML=msgs.map(m=>'🔔 '+esc(m)).join('<br>');$('almbar').hidden=false;beep();
+  if(cfg.alm.sys&&window.Notification&&Notification.permission==='granted'){try{navigator.serviceWorker.getRegistration().then(g=>g&&g.showNotification('세관전자택 X-Ray 판독정보',{body:list.join('\n'),tag:'cinfo'}))}catch(e){}}}
+$('almok').onclick=()=>{msgs=[];$('almbar').hidden=true};
+// ---- 설정 창 ----
+const openWin=()=>{fill();$('win').hidden=false};
+function fill(){$('airport').value=cfg.airport;$('term').value=cfg.term;
+  ['wait','land','bf','bl'].forEach(k=>$('s_'+k).checked=!!cfg.st[k]);
+  ['on','est','car','land','sys'].forEach(k=>$('a_'+k).checked=!!cfg.alm[k]);$('auto').checked=!!cfg.auto;$('every').value=String(cfg.every||3);$('gsurl').value=(cfg.gs||{}).url||'';$('gstok').value=(cfg.gs||{}).tok||'';drawCars()}
+function drawCars(){const t=$('term').value,list=t?CARS[t]:[...new Set(Object.values(CARS).flat())].sort((a,b)=>a-b);
+  $('cars').innerHTML=list.map(n=>`<span data-n="${n}" class="${cfg.cars.includes(n)?'on':''}">${n}</span>`).join('')}
+$('cars').onclick=e=>{const s=e.target.closest('span');if(!s)return;const n=+s.dataset.n;cfg.cars=cfg.cars.includes(n)?cfg.cars.filter(x=>x!==n):[...cfg.cars,n].sort((a,b)=>a-b);s.classList.toggle('on')};
+$('term').onchange=()=>{cfg.term=$('term').value;cfg.cars=cfg.cars.filter(n=>!cfg.term||CARS[cfg.term].includes(n));drawCars()};
+$('mset').onclick=openWin;$('wclose').onclick=()=>{$('win').hidden=true};
+$('save').onclick=()=>{cfg.airport=$('airport').value;cfg.term=$('term').value;
+  ['wait','land','bf','bl'].forEach(k=>cfg.st[k]=$('s_'+k).checked);
+  ['on','est','car','land','sys'].forEach(k=>cfg.alm[k]=$('a_'+k).checked);cfg.auto=$('auto').checked;cfg.every=+$('every').value||3;store();
+  if(cfg.alm.sys&&window.Notification&&Notification.permission==='default')Notification.requestPermission();
+  cfg.gs={url:$('gsurl').value.trim(),tok:$('gstok').value.trim()};store();prev=null;wkAt=0;$('win').hidden=true;refresh(true)};
+$('a_test').onclick=()=>almFire(['알람 테스트 — 이 소리와 진동이 나오면 정상입니다']);
+$('rf').onclick=()=>refresh(true);
+$('list').onclick=e=>{const b=e.target.closest('[data-add]');if(b){location.href=WORKLOG_URL+'#add='+encodeURIComponent(b.dataset.add);return}
+  if(e.target.closest('.actrow'))return;const r=e.target.closest('.row.grp');if(!r)return;const g=r.dataset.g;if(expanded.has(g))expanded.delete(g);else expanded.add(g);render()};
+$('tgall').onclick=()=>{expAll=!expAll;if(!expAll)expanded.clear();$('tgall').classList.toggle('on',expAll);render()};
+setInterval(()=>{if(cfg.auto&&gsOK()&&Date.now()-lastFetch>=(cfg.every||3)*60000-5000)refresh(false)},30000);
+setInterval(()=>{if(data.length)render()},60000);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&gsOK()&&data.length&&Date.now()-lastFetch>=(cfg.every||3)*60000)refresh(false)});
+// ---- 설치 ----
+let dip=null;const standalone=()=>matchMedia('(display-mode: standalone)').matches||navigator.standalone;
+window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();dip=e;$('inst').hidden=false;$('minst').hidden=false});
+const doInst=async()=>{if(!dip)return;dip.prompt();await dip.userChoice;dip=null;$('inst').hidden=true;$('minst').hidden=true};
+$('inst').onclick=doInst;$('minst').onclick=doInst;
+window.addEventListener('appinstalled',()=>{$('inst').hidden=true;$('minst').hidden=true});
+if(!standalone()&&/iphone|ipad/i.test(navigator.userAgent))$('iosnote').hidden=false;
+// 설치 링크(터미널·수취대·드라이브 연동 포함, 인증키 제외): # 뒤의 값은 서버(GitHub)로 전송되지 않고 파일에도 들어가지 않는다
+function setupLink(){const q=new URLSearchParams();if(cfg.term)q.set('t',cfg.term);if(cfg.cars.length)q.set('c',cfg.cars.join('.'));
+  const g=cfg.gs||{};if(g.url&&g.tok){q.set('d',g.url);q.set('w',g.tok)}
+  return location.origin+location.pathname+(q.toString()?'#'+q.toString():'')}
+$('share').onclick=async()=>{const u=setupLink();
+  try{if(navigator.share){await navigator.share({title:'세관전자택 X-Ray 판독정보 설치',text:'이 링크를 열어 홈 화면에 설치하세요.',url:u});return}}catch(e){if(e&&e.name==='AbortError')return}
+  try{await navigator.clipboard.writeText(u);alert('설치 링크를 복사했습니다. 카카오톡 등에 붙여넣어 보내세요.')}catch(e){prompt('이 링크를 복사해서 보내세요',u)}};
+(function importHash(){const h=location.hash.replace(/^#/,'');if(!h)return;const q=new URLSearchParams(h);
+  if(['P01','P02','P03',''].includes(q.get('t')||'x'))cfg.term=q.get('t');
+  const c=(q.get('c')||'').split('.').map(Number).filter(n=>n>0&&n<100);if(c.length)cfg.cars=c;
+  const d=(q.get('d')||'').trim(),w=(q.get('w')||'').trim();if(/^https:\/\/script\.google\.com\//.test(d)&&w)cfg.gs={url:d,tok:w};
+  store();try{history.replaceState(null,'',location.pathname)}catch(e){}})();
+if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+render();if(gsOK())refresh(true);else openWin();
+</script></body></html>
