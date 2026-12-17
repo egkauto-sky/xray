@@ -51,7 +51,7 @@ small.g{color:#666}
 #almbar button{margin:6px 0 0;padding:6px 18px;background:#fff;color:#b91c1c;font-weight:bold;border:0;border-radius:6px}
 #msg{padding:6px 12px;font-size:12px;color:#f87171}
 </style></head><body>
-<header><img src="icon-192.png" alt=""><div><h1>세관전자택 수하물검색</h1><small>관세청 · 인천공항 도착 · 수하물 수취대 · X5</small></div><div class="sp"></div><button id="minst" title="홈 화면에 설치" hidden style="font-size:14px;background:#15803d;border-radius:8px;padding:6px 10px">📲 설치</button><button id="mset" title="설정">⚙</button></header>
+<header><img src="icon-192.png" alt=""><div><h1>세관전자택 수하물검색</h1><small>관세청 · 인천공항 도착 · 수하물 수취대 · X6</small></div><div class="sp"></div><button id="minst" title="홈 화면에 설치" hidden style="font-size:14px;background:#15803d;border-radius:8px;padding:6px 10px">📲 설치</button><button id="mset" title="설정">⚙</button></header>
 <div id="bar"><div><div class="t">수하물 수취대</div><div class="n" id="carsum">-</div></div><div class="t" id="upd" style="flex:1;text-align:center"></div><button id="tgall" title="투입구(작업자·작업시간) 전체 펼치기/접기">투입구</button><button id="rf" title="새로고침">⟳</button></div>
 <div id="sel"></div><div id="msg"></div>
 <div class="hd"><div>도착시간<br><span class="r">변경시간</span></div><div>편명</div><div>출발지</div><div>터미널</div><div>캐로셀<br><span style="color:#ffd84a">작업자</span></div><div>착륙시간<br><span class="r">투입종료</span></div></div>
@@ -74,6 +74,8 @@ small.g{color:#666}
 <label><input type="checkbox" id="a_land"> 착륙</label>
 <label><input type="checkbox" id="a_sys"> 시스템 알림도 사용 <small class="g">(브라우저 허용 필요)</small></label>
 <label>알람 소리 <select id="a_snd"><option value="basic">기본 (현재 소리)</option><option value="dingdong">딩동</option><option value="chime">차임</option><option value="bell">벨소리</option><option value="siren">사이렌</option><option value="short">짧은 삐</option><option value="mute">무음 (진동만)</option></select></label>
+<label style="display:flex;gap:6px;align-items:center"><input type="checkbox" id="wake_on" style="width:22px;height:22px;flex:0 0 auto"> <b>근무 중 화면 켜두기</b></label>
+<small id="wake_st" style="display:block;opacity:.75;margin:0 0 8px"></small>
 <button class="p" id="a_test">알람 테스트 (소리·진동 허용 확인)</button>
 <h3>자동 갱신</h3>
 <label><input type="checkbox" id="auto"> 자동 갱신 <select id="every" style="width:auto"><option value="2">2분</option><option value="3">3분</option><option value="5">5분</option><option value="10">10분</option></select> 마다</label>
@@ -272,4 +274,24 @@ $('share').onclick=async()=>{const u=setupLink();
   store();try{history.replaceState(null,'',location.pathname)}catch(e){}})();
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
 render();if(gsOK())refresh(true);else openWin();
-</script></body></html>
+</script><script>
+// ---- 근무 중 화면 켜두기 (Screen Wake Lock) ----
+(()=>{const K='xray.wake',c=document.getElementById('wake_on'),t=document.getElementById('wake_st');
+  let lk=null,pending=false;
+  const get=()=>{try{return localStorage.getItem(K)==='1'}catch(e){return c.checked}};
+  const show=m=>{t.textContent=m};
+  async function sync(){
+    if(!get()){if(lk){const l=lk;lk=null;try{await l.release()}catch(e){}}show('꺼짐 — 폰 설정 시간이 지나면 화면이 꺼지고 알람도 멈춥니다');return}
+    if(!('wakeLock' in navigator)){show('이 폰(브라우저)은 화면 켜두기를 지원하지 않습니다');return}
+    if(lk||pending||document.visibilityState!=='visible')return;
+    pending=true;
+    try{const l=await navigator.wakeLock.request('screen');lk=l;l.addEventListener('release',()=>{if(lk===l)lk=null});show('켜짐 — 이 앱을 보고 있는 동안 화면이 꺼지지 않습니다')}
+    catch(e){show('화면 켜두기 실패: 화면을 한 번 눌러 주세요 (절전 모드면 해제)')}
+    pending=false;
+    if(!get())sync()}
+  c.checked=get();
+  c.onchange=()=>{try{localStorage.setItem(K,c.checked?'1':'0')}catch(e){}sync()};
+  document.addEventListener('visibilitychange',sync);document.addEventListener('pointerdown',sync,true);
+  setInterval(sync,30000);sync()})();
+</script>
+</body></html>
