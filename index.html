@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>세관전자택 X-Ray 판독정보</title>
+<title>세관전자택 수하물검색</title>
 <link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-192.png">
 <meta name="theme-color" content="#0b3a6e">
 <style>
@@ -51,7 +51,7 @@ small.g{color:#666}
 #almbar button{margin:6px 0 0;padding:6px 18px;background:#fff;color:#b91c1c;font-weight:bold;border:0;border-radius:6px}
 #msg{padding:6px 12px;font-size:12px;color:#f87171}
 </style></head><body>
-<header><img src="icon-192.png" alt=""><div><h1>세관전자택 X-Ray 판독정보</h1><small>관세청 · 인천공항 도착 · 수하물 수취대 · X4</small></div><div class="sp"></div><button id="minst" title="홈 화면에 설치" hidden style="font-size:14px;background:#15803d;border-radius:8px;padding:6px 10px">📲 설치</button><button id="mset" title="설정">⚙</button></header>
+<header><img src="icon-192.png" alt=""><div><h1>세관전자택 수하물검색</h1><small>관세청 · 인천공항 도착 · 수하물 수취대 · X5</small></div><div class="sp"></div><button id="minst" title="홈 화면에 설치" hidden style="font-size:14px;background:#15803d;border-radius:8px;padding:6px 10px">📲 설치</button><button id="mset" title="설정">⚙</button></header>
 <div id="bar"><div><div class="t">수하물 수취대</div><div class="n" id="carsum">-</div></div><div class="t" id="upd" style="flex:1;text-align:center"></div><button id="tgall" title="투입구(작업자·작업시간) 전체 펼치기/접기">투입구</button><button id="rf" title="새로고침">⟳</button></div>
 <div id="sel"></div><div id="msg"></div>
 <div class="hd"><div>도착시간<br><span class="r">변경시간</span></div><div>편명</div><div>출발지</div><div>터미널</div><div>캐로셀<br><span style="color:#ffd84a">작업자</span></div><div>착륙시간<br><span class="r">투입종료</span></div></div>
@@ -224,7 +224,7 @@ document.addEventListener('pointerdown',()=>{try{if(ctx&&ctx.state==='suspended'
 const hm=()=>{const d=new Date();return String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0')};
 function almFire(list){if(!list.length)return;list.forEach(m=>msgs.push(hm()+' '+m));msgs=msgs.slice(-12);
   $('almlist').innerHTML=msgs.map(m=>'🔔 '+esc(m)).join('<br>');$('almbar').hidden=false;beep();
-  if(cfg.alm.sys&&window.Notification&&Notification.permission==='granted'){try{navigator.serviceWorker.getRegistration().then(g=>g&&g.showNotification('세관전자택 X-Ray 판독정보',{body:list.join('\n'),tag:'cinfo'}))}catch(e){}}}
+  if(cfg.alm.sys&&window.Notification&&Notification.permission==='granted'){try{navigator.serviceWorker.getRegistration().then(g=>g&&g.showNotification('세관전자택 수하물검색',{body:list.join('\n'),tag:'cinfo'}))}catch(e){}}}
 $('almok').onclick=()=>{msgs=[];$('almbar').hidden=true};
 // ---- 설정 창 ----
 const openWin=()=>{fill();$('win').hidden=false};
@@ -263,7 +263,7 @@ function setupLink(){const q=new URLSearchParams();if(cfg.term)q.set('t',cfg.ter
   const g=cfg.gs||{};if(g.url&&g.tok){q.set('d',g.url);q.set('w',g.tok)}
   return location.origin+location.pathname+(q.toString()?'#'+q.toString():'')}
 $('share').onclick=async()=>{const u=setupLink();
-  try{if(navigator.share){await navigator.share({title:'세관전자택 X-Ray 판독정보 설치',text:'이 링크를 열어 홈 화면에 설치하세요.',url:u});return}}catch(e){if(e&&e.name==='AbortError')return}
+  try{if(navigator.share){await navigator.share({title:'세관전자택 수하물검색 설치',text:'이 링크를 열어 홈 화면에 설치하세요.',url:u});return}}catch(e){if(e&&e.name==='AbortError')return}
   try{await navigator.clipboard.writeText(u);alert('설치 링크를 복사했습니다. 카카오톡 등에 붙여넣어 보내세요.')}catch(e){prompt('이 링크를 복사해서 보내세요',u)}};
 (function importHash(){const h=location.hash.replace(/^#/,'');if(!h)return;const q=new URLSearchParams(h);
   if(['P01','P02','P03',''].includes(q.get('t')||'x'))cfg.term=q.get('t');
