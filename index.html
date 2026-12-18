@@ -72,7 +72,8 @@ small.g{color:#666}
 <label><input type="checkbox" id="a_est"> 변경시간 변경</label>
 <label><input type="checkbox" id="a_car"> 캐로셀 변경</label>
 <label><input type="checkbox" id="a_land"> 착륙</label>
-<label><input type="checkbox" id="a_sys"> 시스템 알림도 사용 <small class="g">(브라우저 허용 필요)</small></label>
+<label><input type="checkbox" id="a_sys"> <b>시스템 메시지 받기</b> <small class="g">(앱을 닫거나 화면이 꺼져 있어도 알림 — 위 알람 종류·터미널·수취대 설정 기준)</small></label>
+<small id="ps_st" style="display:block;opacity:.75;margin:0 0 6px"></small><button class="p" id="ps_test" type="button" hidden>시스템 메시지 시험 (12초 뒤 도착)</button>
 <label>알람 횟수 <select id="a_cnt"><option value="1">1회 (기본)</option><option value="2">2회</option><option value="3">3회</option><option value="5">5회</option></select></label>
 <label>알람 소리 <select id="a_snd"><option value="basic">기본 (현재 소리)</option><option value="dingdong">딩동</option><option value="chime">차임</option><option value="bell">벨소리</option><option value="siren">사이렌</option><option value="short">짧은 삐</option><option value="mute">무음 (진동만)</option></select></label>
 <label style="display:flex;gap:6px;align-items:center"><input type="checkbox" id="wake_on" style="width:22px;height:22px;flex:0 0 auto"> <b>근무 중 화면 켜두기</b></label>
@@ -226,8 +227,7 @@ function beep(){   // 알람 1건당 선택한 횟수만큼 반복(소리+진동
 document.addEventListener('pointerdown',()=>{try{if(ctx&&ctx.state==='suspended')ctx.resume()}catch(e){}},true);
 const hm=()=>{const d=new Date();return String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0')};
 function almFire(list){if(!list.length)return;list.forEach(m=>msgs.push(hm()+' '+m));msgs=msgs.slice(-12);
-  $('almlist').innerHTML=msgs.map(m=>'🔔 '+esc(m)).join('<br>');$('almbar').hidden=false;beep();
-  if(cfg.alm.sys&&window.Notification&&Notification.permission==='granted'){try{navigator.serviceWorker.getRegistration().then(g=>g&&g.showNotification('세관전자택 수하물검색',{body:list.join('\n'),tag:'cinfo'}))}catch(e){}}}
+  $('almlist').innerHTML=msgs.map(m=>'🔔 '+esc(m)).join('<br>');$('almbar').hidden=false;beep();}
 $('almok').onclick=()=>{msgs=[];$('almbar').hidden=true};
 // ---- 설정 창 ----
 const formSig=()=>JSON.stringify([$('airport').value,$('term').value,cfg.cars,['wait','land','bf','bl'].map(k=>$('s_'+k).checked),['on','est','car','land','sys'].map(k=>$('a_'+k).checked),$('auto').checked,$('every').value,$('gsurl').value.trim(),$('gstok').value.trim()]);
@@ -244,8 +244,45 @@ $('mset').onclick=openWin;$('wclose').onclick=closeWin;
 $('save').onclick=()=>{cfg.airport=$('airport').value;cfg.term=$('term').value;
   ['wait','land','bf','bl'].forEach(k=>cfg.st[k]=$('s_'+k).checked);
   ['on','est','car','land','sys'].forEach(k=>cfg.alm[k]=$('a_'+k).checked);cfg.auto=$('auto').checked;cfg.every=+$('every').value||3;store();
-  if(cfg.alm.sys&&window.Notification&&Notification.permission==='default')Notification.requestPermission();
+  pushSync(true);
   cfg.gs={url:$('gsurl').value.trim(),tok:$('gstok').value.trim()};store();prev=null;wkAt=0;$('win').hidden=true;refresh(true)};
+// ---- 시스템 메시지 받기(백그라운드 푸시): 설정이 바뀌면 서버에 이 폰의 터미널·수취대·알람 종류를 다시 등록 ----
+const PUSH_APP='xray',FBCFG={apiKey:"AIzaSyD9rP8Q-6AnAry4e7o74U2dEP8sb9AGKZg",authDomain:"jeonjataek-alarm.firebaseapp.com",projectId:"jeonjataek-alarm",storageBucket:"jeonjataek-alarm.firebasestorage.app",messagingSenderId:"458890503314",appId:"1:458890503314:web:5dbe35954d03cfa1dc324b"},VAPID='BJkscfe1XZGGG8mOB60Ba1R-UpFRm4GIMzErb7N8uoXcR0MJi-MOtAWyrS_ysOWceP5juTt7jg_r-brERv4Kwqc',FBV='10.14.1';
+const psSet=t=>{const e=document.getElementById('ps_st');if(e)e.textContent=t||''};
+const psIOS=()=>/iphone|ipad|ipod/i.test(navigator.userAgent),psStandalone=()=>matchMedia('(display-mode: standalone)').matches||navigator.standalone;
+function psLoad(u){return new Promise((ok,no)=>{if(document.querySelector('script[src="'+u+'"]'))return ok();const s=document.createElement('script');s.src=u;s.onload=ok;s.onerror=()=>no(new Error('알림 구성요소를 불러오지 못했습니다(인터넷 확인)'));document.head.appendChild(s)})}
+async function psPost(o){const g=cfg.gs||{};if(!g.url||!g.tok)throw new Error('⚙ 설정의 드라이브 연동 주소·비밀번호가 필요합니다');
+  const r=await fetch(g.url,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(Object.assign({token:g.tok,app:PUSH_APP},o))});
+  let j;try{j=JSON.parse(await r.text())}catch(e){throw new Error('서버 응답을 읽지 못했습니다')}
+  if(!j.ok)throw new Error(/알 수 없는 요청|인증/.test(j.error||'')?(/인증/.test(j.error)?j.error:'서버(Code.gs)가 아직 시스템 메시지를 지원하지 않습니다(새 Code.gs 배포 필요)'):(j.error||'오류'));return j}
+async function psToken(){
+  if(!('serviceWorker' in navigator)||!('PushManager' in window)||!window.Notification)throw new Error(psIOS()&&!psStandalone()?'아이폰은 홈 화면에 설치한 앱에서만 켤 수 있습니다(사파리 → 공유 → 홈 화면에 추가)':'이 브라우저는 시스템 메시지를 지원하지 않습니다');
+  if(Notification.permission==='denied')throw new Error('알림이 차단돼 있습니다 — 폰 설정(또는 주소창 자물쇠)에서 이 앱의 알림을 허용하세요');
+  if(Notification.permission!=='granted'&&await Notification.requestPermission()!=='granted')throw new Error('알림 허용이 필요합니다');
+  await psLoad('https://www.gstatic.com/firebasejs/'+FBV+'/firebase-app-compat.js');await psLoad('https://www.gstatic.com/firebasejs/'+FBV+'/firebase-messaging-compat.js');
+  if(!firebase.apps.length)firebase.initializeApp(FBCFG);
+  const reg=await navigator.serviceWorker.ready;
+  const t=await firebase.messaging().getToken({vapidKey:VAPID,serviceWorkerRegistration:reg});
+  if(!t)throw new Error('기기 등록값을 받지 못했습니다');return t}
+let psBusy=false;
+async function pushSync(fromSave){
+  if(psBusy)return;psBusy=true;const t=document.getElementById('ps_test');
+  try{
+    if(!cfg.alm.sys){
+      let dev='';try{dev=localStorage.getItem(PUSH_APP+'.pdev')||''}catch(e){}
+      if(dev){try{await psPost({action:'push_unsub',dev})}catch(e){}try{localStorage.removeItem(PUSH_APP+'.pdev')}catch(e){}}
+      psSet('꺼짐');if(t)t.hidden=true;return}
+    psSet('등록 중...');const dev=await psToken();
+    await psPost({action:'push_sub',dev,term:cfg.term,cars:cfg.cars,est:!!cfg.alm.est,car:!!cfg.alm.car,land:!!cfg.alm.land});
+    try{localStorage.setItem(PUSH_APP+'.pdev',dev)}catch(e){}
+    psSet('켜짐 — 이 설정('+(cfg.term||'전체')+' · 수취대 '+(cfg.cars.length?cfg.cars.join(','):'전체')+')의 변경만 받습니다'+(psIOS()?'. 아이폰은 홈 화면 앱에서만 도착합니다':''));if(t)t.hidden=false;
+  }catch(e){psSet('⚠ '+e.message);if(fromSave){cfg.alm.sys=false;store();const c=document.getElementById('a_sys');if(c)c.checked=false}if(t)t.hidden=true}
+  finally{psBusy=false}}
+document.getElementById('ps_test').onclick=async()=>{const b=document.getElementById('ps_test');b.disabled=true;
+  try{let dev='';try{dev=localStorage.getItem(PUSH_APP+'.pdev')||''}catch(e){}if(!dev)throw new Error('먼저 시스템 메시지를 켜서 저장하세요');
+    psSet('시험 메시지 요청 — 12초 뒤 도착합니다 (앱을 닫거나 화면을 꺼 보세요)');await psPost({action:'push_test',dev});psSet('시험 메시지를 보냈습니다. 안 오면 폰의 알림 설정을 확인하세요')}
+  catch(e){psSet('⚠ '+e.message)}b.disabled=false};
+if(cfg.alm.sys)setTimeout(()=>pushSync(false),3000);else psSet('꺼짐');
 $('a_cnt').onchange=()=>{cfg.alm.cnt=+$('a_cnt').value||1;store();beep()};
 $('a_snd').onchange=()=>{cfg.alm.snd=$('a_snd').value;store();beep()};
 $('a_test').onclick=()=>almFire(['알람 테스트 — 이 소리와 진동이 나오면 정상입니다']);
