@@ -82,7 +82,7 @@ small.g{color:#666}
 <h3>자동 갱신</h3>
 <label><input type="checkbox" id="auto"> 자동 갱신 <select id="every" style="width:auto"><option value="0.5">30초</option><option value="1">1분</option><option value="3">3분</option><option value="5">5분</option></select> 마다</label>
 <small class="g">항공 자료는 수집 PC가 30초마다 드라이브 DB에 올립니다. 앱은 그 자료만 읽으므로 인증키가 필요 없습니다.</small>
-<h3>드라이브 연동 (필수)</h3>
+<h3 id="gshead">드라이브 연동 (필수)</h3>
 <input type="text" id="gsurl" autocomplete="off" placeholder="드라이브 연동 주소 (https://script.google.com/…/exec)">
 <input type="password" id="gstok" autocomplete="off" placeholder="조회용 비밀번호" style="margin-top:6px">
 <small class="g">항공 자료·작업자·투입구가 모두 이 연동에서 옵니다(<span style="color:#d4a800">노랑</span>=작업 중, 회색=작업 종료). 편을 누르면 투입구별 작업자·작업시작/종료가 펼쳐집니다. 조회만 가능하고 수정은 못 합니다. 관리자가 보낸 설치 링크로 들어오면 자동으로 입력됩니다.</small>
@@ -101,7 +101,8 @@ const CARS={P01:[1,2,3,4,5,6,7,8,15,16,17,18,19,20,21,22,23],P02:[7,8,9,10,11,12
 const TERMN={P01:'터미널1',P02:'탑승동',P03:'터미널2'};
 const DEF={airport:'ICN',term:'P03',cars:[],st:{wait:true,land:true,bf:true,bl:true},hide:60,gs:{url:'',tok:''},alm:{on:false,est:true,car:true,land:true,sys:false,snd:'basic',cnt:1},auto:true,every:3};
 function load(){try{const c=JSON.parse(localStorage.getItem('xray.cfg')||'{}');return {...DEF,...c,st:{...DEF.st,...(c.st||{})},alm:{...DEF.alm,...(c.alm||{})}}}catch(e){return {...DEF}}}
-let cfg=load();if(![0.5,1,3,5].includes(+cfg.every))cfg.every=+cfg.every<=2?1:+cfg.every>=10?5:3;const store=()=>{try{localStorage.setItem('xray.cfg',JSON.stringify(cfg))}catch(e){}};
+const DRIVE_URL='https://script.google.com/macros/s/AKfycbzwdQ-UipGW3jxEWp6Iw_imL8YlSeHXMchkP6dOIbGQpvukvma6Nojj3qxriilEHCuM1w/exec';   // 드라이브 연동 주소(웹앱 /exec). 값을 넣으면 설정에서 주소 입력칸이 사라지고 비밀번호만 입력
+let cfg=load();if(DRIVE_URL&&cfg.gs&&cfg.gs.url!==DRIVE_URL)cfg.gs.url=DRIVE_URL;if(DRIVE_URL)document.addEventListener('DOMContentLoaded',()=>{const u=document.getElementById('gsurl');if(u)u.hidden=true;const h=document.getElementById('gshead');if(h)h.textContent='조회용 비밀번호'});if(![0.5,1,3,5].includes(+cfg.every))cfg.every=+cfg.every<=2?1:+cfg.every>=10?5:3;const store=()=>{try{localStorage.setItem('xray.cfg',JSON.stringify(cfg))}catch(e){}};
 const fmtHM=s=>/^\d{12}/.test(s||'')?s.slice(8,10)+s.slice(10,12):'';
 const fmtFull=s=>/^\d{12}/.test(s||'')?s.slice(4,6)+'/'+s.slice(6,8)+' '+s.slice(8,10)+':'+s.slice(10,12):'';
 const toD=s=>new Date(+s.slice(0,4),+s.slice(4,6)-1,+s.slice(6,8),+s.slice(8,10),+s.slice(10,12));
@@ -235,7 +236,7 @@ let sig0='';const openWin=()=>{fill();sig0=formSig();$('win').hidden=false};
 const closeWin=()=>{if(formSig()!==sig0)$('save').onclick();else $('win').hidden=true};
 function fill(){$('airport').value=cfg.airport;$('term').value=cfg.term;
   ['wait','land','bf','bl'].forEach(k=>$('s_'+k).checked=!!cfg.st[k]);
-  ['on','est','car','land','sys'].forEach(k=>$('a_'+k).checked=!!cfg.alm[k]);$('a_snd').value=cfg.alm.snd;$('a_cnt').value=String(cfg.alm.cnt||1);$('auto').checked=!!cfg.auto;$('every').value=String(cfg.every);$('gsurl').value=(cfg.gs||{}).url||'';$('gstok').value=(cfg.gs||{}).tok||'';drawCars()}
+  ['on','est','car','land','sys'].forEach(k=>$('a_'+k).checked=!!cfg.alm[k]);$('a_snd').value=cfg.alm.snd;$('a_cnt').value=String(cfg.alm.cnt||1);$('auto').checked=!!cfg.auto;$('every').value=String(cfg.every);$('gsurl').value=DRIVE_URL||(cfg.gs||{}).url||'';$('gstok').value=(cfg.gs||{}).tok||'';drawCars()}
 function drawCars(){const t=$('term').value,list=t?CARS[t]:[...new Set(Object.values(CARS).flat())].sort((a,b)=>a-b);
   $('cars').innerHTML=list.map(n=>`<span data-n="${n}" class="${cfg.cars.includes(n)?'on':''}">${n}</span>`).join('')}
 $('cars').onclick=e=>{const s=e.target.closest('span');if(!s)return;const n=+s.dataset.n;cfg.cars=cfg.cars.includes(n)?cfg.cars.filter(x=>x!==n):[...cfg.cars,n].sort((a,b)=>a-b);s.classList.toggle('on')};
@@ -245,7 +246,7 @@ $('save').onclick=()=>{cfg.airport=$('airport').value;cfg.term=$('term').value;
   ['wait','land','bf','bl'].forEach(k=>cfg.st[k]=$('s_'+k).checked);
   ['on','est','car','land','sys'].forEach(k=>cfg.alm[k]=$('a_'+k).checked);cfg.auto=$('auto').checked;cfg.every=+$('every').value||3;store();
   pushSync(true);malmDraw();
-  cfg.gs={url:$('gsurl').value.trim(),tok:$('gstok').value.trim()};store();prev=null;wkAt=0;$('win').hidden=true;refresh(true)};
+  cfg.gs={url:DRIVE_URL||$('gsurl').value.trim(),tok:$('gstok').value.trim()};store();prev=null;wkAt=0;$('win').hidden=true;refresh(true)};
 // ---- 시스템 메시지 받기(백그라운드 푸시): 설정이 바뀌면 서버에 이 폰의 터미널·수취대·알람 종류를 다시 등록 ----
 const PUSH_APP='xray',FBCFG={apiKey:"AIzaSyD9rP8Q-6AnAry4e7o74U2dEP8sb9AGKZg",authDomain:"jeonjataek-alarm.firebaseapp.com",projectId:"jeonjataek-alarm",storageBucket:"jeonjataek-alarm.firebasestorage.app",messagingSenderId:"458890503314",appId:"1:458890503314:web:5dbe35954d03cfa1dc324b"},VAPID='BJkscfe1XZGGG8mOB60Ba1R-UpFRm4GIMzErb7N8uoXcR0MJi-MOtAWyrS_ysOWceP5juTt7jg_r-brERv4Kwqc',FBV='10.14.1';
 const psSet=t=>{const e=document.getElementById('ps_st');if(e)e.textContent=t||''};
