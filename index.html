@@ -50,11 +50,17 @@ small.g{color:#666}
 #almbar[hidden]{display:none}
 #almbar button{margin:6px 0 0;padding:6px 18px;background:#fff;color:#b91c1c;font-weight:bold;border:0;border-radius:6px}
 #msg{padding:6px 12px;font-size:12px;color:#f87171}
-</style></head><body><script>/* 작업 중 표시: 드라이브·항공자료와 통신하는 동안(0.3초 넘게 걸릴 때) */
-(function(){const f=window.fetch.bind(window);let n=0,t=0,el=null;
-window.fetch=function(){if(++n===1)t=setTimeout(()=>{if(!el){el=document.createElement('div');el.id='busysign';el.textContent='⏳ 작업 중…';el.style.cssText='position:fixed;top:8px;left:50%;transform:translateX(-50%);z-index:100000;background:#1e3a8a;color:#fff;padding:6px 16px;border-radius:18px;font-size:14px;font-weight:bold;box-shadow:0 2px 8px #0005;pointer-events:none;white-space:nowrap';document.body.appendChild(el)}el.hidden=false},300);
-  return f.apply(null,arguments).finally(()=>{if(--n===0){clearTimeout(t);if(el)el.hidden=true}})}})();</script>
-<header><img src="icon-192.png" alt=""><div><h1>세관전자택 수하물검색</h1><small>관세청 · 인천공항 도착 · 수하물 수취대 · X9</small></div><div class="sp"></div><button id="minst" title="홈 화면에 설치" hidden style="font-size:14px;background:#15803d;border-radius:8px;padding:6px 10px">📲 설치</button><button id="malm" type="button" title="알람 켜기/끄기" aria-label="알람 켜기/끄기" style="font-size:22px;background:none;border:0;box-shadow:none;padding:4px 6px;line-height:1"></button><button id="mset" title="설정">⚙</button></header>
+</style></head><body><script>/* 작업 중 표시(하나로 통일): 통신이 0.3초 넘게 걸릴 때 중앙에 회전 아이콘. 씰관리·부착대·근태 창에서는 표시 안 함 */
+(function(){const f=window.fetch.bind(window);let n=0,t=0,off=0,w=0,el=null;
+const skip=()=>['win-seal','win-desk','win-att'].some(i=>{const e=document.getElementById(i);return e&&!e.hidden});
+const show=()=>{if(!el){el=document.createElement('div');el.id='busysign';el.innerHTML='<span style="display:block;width:44px;height:44px;margin:0 auto 10px;box-sizing:border-box;border:6px solid #ffffff55;border-top-color:#fff;border-radius:50%"></span>작업 중…';el.style.cssText='position:fixed;top:50%;left:50%;transform:translate(-50%,-50%);text-align:center;z-index:100000;background:#1e3a8a;color:#fff;padding:16px 26px;border-radius:16px;font-size:16px;font-weight:bold;box-shadow:0 2px 8px #0005;pointer-events:none;white-space:nowrap';document.body.appendChild(el);if(el.firstChild.animate)el.firstChild.animate([{transform:'rotate(0deg)'},{transform:'rotate(360deg)'}],{duration:900,iterations:Infinity})}
+  el.hidden=skip();clearInterval(w);w=setInterval(()=>{el.hidden=skip()},200)};
+const hide=()=>{clearTimeout(t);t=0;clearInterval(w);if(el)el.hidden=true};
+const up=()=>{n++;clearTimeout(off);if(!t&&(!el||el.hidden))t=setTimeout(()=>{t=0;show()},300)};
+const down=()=>{if(--n===0){clearTimeout(off);off=setTimeout(hide,400)}};   // 잇따른 통신은 한 번의 표시로
+window.busyUp=up;window.busyDown=down;
+window.fetch=function(){up();return f.apply(null,arguments).finally(down)}})();</script>
+<header><img src="icon-192.png" alt=""><div><h1>세관전자택 수하물검색</h1><small>관세청 · 인천공항 도착 · 수하물 수취대 · X10</small></div><div class="sp"></div><button id="minst" title="홈 화면에 설치" hidden style="font-size:14px;background:#15803d;border-radius:8px;padding:6px 10px">📲 설치</button><button id="malm" type="button" title="알람 켜기/끄기" aria-label="알람 켜기/끄기" style="font-size:22px;background:none;border:0;box-shadow:none;padding:4px 6px;line-height:1"></button><button id="mset" title="설정">⚙</button></header>
 <div id="bar"><div><div class="t">수하물 수취대</div><div class="n" id="carsum">-</div></div><div class="t" id="upd" style="flex:1;text-align:center"></div><button id="tgall" title="투입구(작업자·작업시간) 전체 펼치기/접기">투입구</button><button id="rf" title="새로고침">⟳</button></div>
 <div id="sel"></div><div id="msg"></div>
 <div class="hd"><div>도착시간<br><span class="r">변경시간</span></div><div>편명</div><div>출발지</div><div>터미널</div><div>캐로셀<br><span style="color:#ffd84a">작업자</span></div><div>착륙시간<br><span class="r">투입종료</span></div></div>
