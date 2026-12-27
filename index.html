@@ -70,7 +70,7 @@ window.busyReset=()=>{live.clear();man.length=0;hide()};   // 조회가 끝나�
 let quiet=0;window.busyQuiet=ms=>{quiet=Date.now()+ms};   // 조회 직후 잠깐은 이어서 나가는 정리·동기화 통신을 표시하지 않음
 window.bgRun=async fn=>{bg++;try{return await fn()}finally{bg--}};   // 자동 갱신 등 뒤에서 도는 통신은 '작업 중' 표시를 띄우지 않음
 window.fetch=function(){const k=(bg>0||Date.now()<quiet||(arguments[1]&&arguments[1].quiet))?0:begin();let p;try{p=f.apply(null,arguments)}catch(e){if(k)end(k);throw e}return p.finally(()=>{if(k)end(k)})}})();</script>
-<header><img src="icon-192.png" alt=""><div><h1>세관전자택 수하물검색</h1><small>인천공항 도착 · 수하물 수취대 · X15</small></div><div class="sp"></div><button id="minst" title="홈 화면에 설치" hidden style="font-size:14px;background:#15803d;border-radius:8px;padding:6px 10px">📲 설치</button><button id="malm" type="button" title="알람 켜기/끄기" aria-label="알람 켜기/끄기" style="font-size:22px;background:none;border:0;box-shadow:none;padding:4px 6px;line-height:1"></button><button id="mset" title="설정">⚙</button></header>
+<header><img src="icon-192.png" alt=""><div><h1>세관전자택 수하물검색</h1><small>인천공항 도착 · 수하물 수취대 · X16</small></div><div class="sp"></div><button id="minst" title="홈 화면에 설치" hidden style="font-size:14px;background:#15803d;border-radius:8px;padding:6px 10px">📲 설치</button><button id="malm" type="button" title="알람 켜기/끄기" aria-label="알람 켜기/끄기" style="font-size:22px;background:none;border:0;box-shadow:none;padding:4px 6px;line-height:1"></button><button id="mset" title="설정">⚙</button></header>
 <div id="bar"><div><div class="t">수하물 수취대</div><div class="n" id="carsum">-</div></div><div class="t" style="flex:1;text-align:center;line-height:1.5"><div id="upd"></div><div id="fids" style="white-space:nowrap"></div></div><button id="tgall" title="투입구(작업자·작업시간) 전체 펼치기/접기">투입구</button><button id="rf" title="새로고침">⟳</button></div>
 <div id="sel"></div><div id="msg"></div>
 <div class="hd"><div>도착시간<br><span class="r">변경시간</span></div><div>편명</div><div>출발지</div><div>터미널</div><div>캐로셀<br><span style="color:#ffd84a">작업자</span></div><div>투입시작<br><span class="r">투입종료</span></div></div>
@@ -215,7 +215,7 @@ function render(){
   $('list').innerHTML=html.join('');$('empty').hidden=!!html.length;
   $('carsum').textContent=cfg.cars.length?cfg.cars.join(', '):'전체';
   $('sel').textContent=`${cfg.airport==='ICN'?'인천공항':cfg.airport} · ${cfg.term?TERMN[cfg.term]:'전체 터미널'} · 수취대 ${cfg.cars.length?cfg.cars.join(','):'전체'} · ${rows.length}편`;
-  $('upd').textContent=lastUpd?lastUpd+' 업데이트':'';fidsLine()}
+  updShow();fidsLine()}
 const dayKey=()=>new Date().toLocaleDateString('sv-SE').replace(/-/g,'');
 function mergeDay(nd){   // 오늘(예정일 기준) 자료는 API에서 빠져도 이 기기에 보관해 계속 표시
   const today=dayKey();let old=[];
@@ -230,14 +230,17 @@ function goNow(){   // 처음 열 때: 이미 끝난 편은 위로 두고, 지�
   if(t)window.scrollTo(0,Math.max(0,t.getBoundingClientRect().top+scrollY-112))}
 let lastFetch=0;
 const gsOK=()=>!!(cfg.gs&&cfg.gs.url&&cfg.gs.tok);
+let loading='',again=false;   // loading: 새로 받는 동안 상단에 보일 문구
+const updShow=()=>{const u=$('upd');u.textContent=loading||(lastUpd?lastUpd+' 업데이트':'');u.style.color=loading?'#ffd84a':'';u.style.fontWeight=loading?'bold':''};
 async function refresh(manual){if(busy)return;busy=true;$('rf').style.opacity=.5;
-  const before=$('upd').textContent;$('upd').textContent='⟳ 갱신 중';
+  loading=manual&&data.length?'⟳ 이전 자료 · 갱신 중':'⟳ 갱신 중';updShow();
   // 항공 자료와 작업자 기록을 동시에 받음
-  try{const wp=fetchWorkers(manual);const nd=await fetchSnap();lastFetch=Date.now();await wp;const msgs=diffAlarms(nd);data=mergeDay(nd);lastUpd=new Date().toLocaleString('sv-SE').replace(/-/g,'.').slice(0,19);
+  try{const wp=fetchWorkers(manual).then(()=>{if(loading&&data.length)render()});   // 작업자 기록이 먼저 오면 먼저 표시
+    const nd=await fetchSnap();lastFetch=Date.now();await wp;const msgs=diffAlarms(nd);data=mergeDay(nd);lastUpd=new Date().toLocaleString('sv-SE').replace(/-/g,'.').slice(0,19);loading='';
     const sl=snapLine();$('msg').textContent=[sl.t,wkErr?wkMsg:''].filter(Boolean).join(' · ');$('msg').style.color=(sl.bad||wkErr)?'#f87171':'#7c8794';
     render();if(cfg.alm.on)almFire(msgs);if(!scrolled){scrolled=true;goNow()}}
-  catch(e){$('upd').textContent=before;$('msg').textContent=(manual?'조회 실패: ':'자동 갱신 실패: ')+e.message;$('msg').style.color='#f87171';if(!gsOK())openWin()}
-  finally{busy=false;$('rf').style.opacity=1}}
+  catch(e){loading='';updShow();$('msg').textContent=(manual?'조회 실패: ':'자동 갱신 실패: ')+e.message;$('msg').style.color='#f87171';if(!gsOK())openWin()}
+  finally{busy=false;$('rf').style.opacity=1;if(again){again=false;window.bgRun(()=>refresh(true))}}}
 // ---- 알람 ----
 let ctx=null,msgs=[];
 const SND={ // [시작초, 주파수, 길이초, 파형]
@@ -324,7 +327,11 @@ $('list').onclick=e=>{const b=e.target.closest('[data-add]');if(b){location.href
 $('tgall').onclick=()=>{expAll=!expAll;if(!expAll)expanded.clear();$('tgall').classList.toggle('on',expAll);render()};
 setInterval(()=>{if(cfg.auto&&gsOK()&&Date.now()-lastFetch>=(cfg.every||3)*60000-5000+jit())window.bgRun(()=>refresh(false))},5000);
 setInterval(()=>{if(data.length)render()},60000);
-const onBack=()=>{if(!document.hidden&&gsOK()&&Date.now()-lastFetch>=15000){if(data.length)window.bgRun(()=>refresh(true));else refresh(true)}};   // 근무일지 갔다가 돌아오면 바로 최신으로(작업자·작업시각 포함)
+let away=false;   // 다른 화면(근무일지 등)에 갔다가 돌아오면 항상 바로 새로 받음. 받는 중이었으면 끝난 뒤 한 번 더
+const onBack=()=>{if(document.hidden){away=true;return}if(!gsOK())return;
+  if(away){away=false;if(busy){again=true;return}}else if(busy||Date.now()-lastFetch<15000)return;
+  if(data.length)window.bgRun(()=>refresh(true));else refresh(true)};
+window.addEventListener('pagehide',()=>{away=true});
 document.addEventListener('visibilitychange',onBack);window.addEventListener('pageshow',onBack);window.addEventListener('focus',onBack);
 // ---- 설치 ----
 let dip=null;const standalone=()=>matchMedia('(display-mode: standalone)').matches||navigator.standalone;
