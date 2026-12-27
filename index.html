@@ -70,7 +70,7 @@ window.busyReset=()=>{live.clear();man.length=0;hide()};   // 조회가 끝나�
 let quiet=0;window.busyQuiet=ms=>{quiet=Date.now()+ms};   // 조회 직후 잠깐은 이어서 나가는 정리·동기화 통신을 표시하지 않음
 window.bgRun=async fn=>{bg++;try{return await fn()}finally{bg--}};   // 자동 갱신 등 뒤에서 도는 통신은 '작업 중' 표시를 띄우지 않음
 window.fetch=function(){const k=(bg>0||Date.now()<quiet||(arguments[1]&&arguments[1].quiet))?0:begin();let p;try{p=f.apply(null,arguments)}catch(e){if(k)end(k);throw e}return p.finally(()=>{if(k)end(k)})}})();</script>
-<header><img src="icon-192.png" alt=""><div><h1>세관전자택 수하물검색</h1><small>인천공항 도착 · 수하물 수취대 · X14</small></div><div class="sp"></div><button id="minst" title="홈 화면에 설치" hidden style="font-size:14px;background:#15803d;border-radius:8px;padding:6px 10px">📲 설치</button><button id="malm" type="button" title="알람 켜기/끄기" aria-label="알람 켜기/끄기" style="font-size:22px;background:none;border:0;box-shadow:none;padding:4px 6px;line-height:1"></button><button id="mset" title="설정">⚙</button></header>
+<header><img src="icon-192.png" alt=""><div><h1>세관전자택 수하물검색</h1><small>인천공항 도착 · 수하물 수취대 · X15</small></div><div class="sp"></div><button id="minst" title="홈 화면에 설치" hidden style="font-size:14px;background:#15803d;border-radius:8px;padding:6px 10px">📲 설치</button><button id="malm" type="button" title="알람 켜기/끄기" aria-label="알람 켜기/끄기" style="font-size:22px;background:none;border:0;box-shadow:none;padding:4px 6px;line-height:1"></button><button id="mset" title="설정">⚙</button></header>
 <div id="bar"><div><div class="t">수하물 수취대</div><div class="n" id="carsum">-</div></div><div class="t" style="flex:1;text-align:center;line-height:1.5"><div id="upd"></div><div id="fids" style="white-space:nowrap"></div></div><button id="tgall" title="투입구(작업자·작업시간) 전체 펼치기/접기">투입구</button><button id="rf" title="새로고침">⟳</button></div>
 <div id="sel"></div><div id="msg"></div>
 <div class="hd"><div>도착시간<br><span class="r">변경시간</span></div><div>편명</div><div>출발지</div><div>터미널</div><div>캐로셀<br><span style="color:#ffd84a">작업자</span></div><div>투입시작<br><span class="r">투입종료</span></div></div>
@@ -214,7 +214,7 @@ function render(){
     if(open&&ds.length)html.push(act(r,ds))}
   $('list').innerHTML=html.join('');$('empty').hidden=!!html.length;
   $('carsum').textContent=cfg.cars.length?cfg.cars.join(', '):'전체';
-  $('sel').textContent=`${cfg.airport==='ICN'?'인천공항':cfg.airport} · ${cfg.term?TERMN[cfg.term]:'전체 터미널'} · 수취대 ${cfg.cars.length?cfg.cars.join(','):'전체'} · ${html.length}편`;
+  $('sel').textContent=`${cfg.airport==='ICN'?'인천공항':cfg.airport} · ${cfg.term?TERMN[cfg.term]:'전체 터미널'} · 수취대 ${cfg.cars.length?cfg.cars.join(','):'전체'} · ${rows.length}편`;
   $('upd').textContent=lastUpd?lastUpd+' 업데이트':'';fidsLine()}
 const dayKey=()=>new Date().toLocaleDateString('sv-SE').replace(/-/g,'');
 function mergeDay(nd){   // 오늘(예정일 기준) 자료는 API에서 빠져도 이 기기에 보관해 계속 표시
