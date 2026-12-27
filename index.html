@@ -54,7 +54,7 @@ small.g{color:#666}
 #almbar{position:fixed;left:0;right:0;top:0;z-index:99999;background:#b91c1c;color:#fff;padding:8px 10px;font-size:14px;line-height:1.5;box-shadow:0 2px 8px #0006;max-height:calc(40vh / var(--z,1));overflow:auto}
 #almbar[hidden]{display:none}
 #almbar button{margin:6px 0 0;padding:6px 18px;background:#fff;color:#b91c1c;font-weight:bold;border:0;border-radius:6px}
-#msg{padding:6px 12px;font-size:12px;color:#f87171}
+#msg{padding:6px 12px;font-size:12px;color:#f87171}#msg:empty{display:none}
 </style></head><body><script>/* 작업 중 표시(하나로 통일): 통신이 0.3초 넘게 걸릴 때 중앙에 회전 아이콘. 씰관리·부착대·근태 창에서는 표시 안 함 */
 (function(){const f=window.fetch.bind(window);const live=new Map();let seq=0,t=0,off=0,w=0,el=null,bg=0;
 const MAXAGE=12000;   // 12초 넘게 끝나지 않는 통신은 멈춘 것으로 보고 '작업 중' 표시에서 제외(표시가 계속 남는 것 방지)
@@ -70,8 +70,8 @@ window.busyReset=()=>{live.clear();man.length=0;hide()};   // 조회가 끝나�
 let quiet=0;window.busyQuiet=ms=>{quiet=Date.now()+ms};   // 조회 직후 잠깐은 이어서 나가는 정리·동기화 통신을 표시하지 않음
 window.bgRun=async fn=>{bg++;try{return await fn()}finally{bg--}};   // 자동 갱신 등 뒤에서 도는 통신은 '작업 중' 표시를 띄우지 않음
 window.fetch=function(){const k=(bg>0||Date.now()<quiet||(arguments[1]&&arguments[1].quiet))?0:begin();let p;try{p=f.apply(null,arguments)}catch(e){if(k)end(k);throw e}return p.finally(()=>{if(k)end(k)})}})();</script>
-<header><img src="icon-192.png" alt=""><div><h1>세관전자택 수하물검색</h1><small>관세청 · 인천공항 도착 · 수하물 수취대 · X13</small></div><div class="sp"></div><button id="minst" title="홈 화면에 설치" hidden style="font-size:14px;background:#15803d;border-radius:8px;padding:6px 10px">📲 설치</button><button id="malm" type="button" title="알람 켜기/끄기" aria-label="알람 켜기/끄기" style="font-size:22px;background:none;border:0;box-shadow:none;padding:4px 6px;line-height:1"></button><button id="mset" title="설정">⚙</button></header>
-<div id="bar"><div><div class="t">수하물 수취대</div><div class="n" id="carsum">-</div></div><div class="t" id="upd" style="flex:1;text-align:center"></div><button id="tgall" title="투입구(작업자·작업시간) 전체 펼치기/접기">투입구</button><button id="rf" title="새로고침">⟳</button></div>
+<header><img src="icon-192.png" alt=""><div><h1>세관전자택 수하물검색</h1><small>인천공항 도착 · 수하물 수취대 · X14</small></div><div class="sp"></div><button id="minst" title="홈 화면에 설치" hidden style="font-size:14px;background:#15803d;border-radius:8px;padding:6px 10px">📲 설치</button><button id="malm" type="button" title="알람 켜기/끄기" aria-label="알람 켜기/끄기" style="font-size:22px;background:none;border:0;box-shadow:none;padding:4px 6px;line-height:1"></button><button id="mset" title="설정">⚙</button></header>
+<div id="bar"><div><div class="t">수하물 수취대</div><div class="n" id="carsum">-</div></div><div class="t" style="flex:1;text-align:center;line-height:1.5"><div id="upd"></div><div id="fids" style="white-space:nowrap"></div></div><button id="tgall" title="투입구(작업자·작업시간) 전체 펼치기/접기">투입구</button><button id="rf" title="새로고침">⟳</button></div>
 <div id="sel"></div><div id="msg"></div>
 <div class="hd"><div>도착시간<br><span class="r">변경시간</span></div><div>편명</div><div>출발지</div><div>터미널</div><div>캐로셀<br><span style="color:#ffd84a">작업자</span></div><div>투입시작<br><span class="r">투입종료</span></div></div>
 <div id="list"></div><div id="empty" hidden>조건에 맞는 항공편이 없습니다.<br>⚙ 설정에서 터미널·수취대·드라이브 연동을 확인하세요.</div>
@@ -155,7 +155,11 @@ function snapLine(){   // 수집 PC 상태: 마지막 갱신 시각, 10분 넘�
   if(st.quota)return{t:'⚠ 수집 PC가 호출 한도 초과로 멈춤 (마지막 '+hm+') — 자정 이후 자동 재개',bad:true};
   if(!st.ok)return{t:'⚠ 수집 오류: '+(st.msg||'알 수 없음')+' (마지막 성공 이후 '+age+'분)',bad:true};
   if(age>10)return{t:'⚠ 자료 수집이 '+age+'분째 갱신되지 않았습니다 — 수집 PC 확인 (마지막 '+hm+')',bad:true};
-  return{t:'자료 갱신 '+hm+' ('+age+'분 전)',bad:false}}
+  return{t:'',bad:false}}
+function fidsLine(){   // 상단 '업데이트'(폰이 불러온 시각) 아래: 공항 FIDS 자료가 수집된 시각. 1분마다 다시 계산
+  const st=snapSt,el=$('fids');if(!st||!st.at||!st.ok||st.quota){el.textContent='';return}
+  const age=Math.max(0,Math.round((Date.now()-new Date(st.at.replace(' ','T')+'+09:00'))/60000));
+  el.textContent='FIDS자료 갱신 '+st.at.slice(11,16)+'('+age+'분전)';el.style.color=age>10?'#f87171':''}
 // ---- 작업자(드라이브 DB): 근무일지 앱이 저장한 일지·배정 탭을 읽기 전용으로 조회 ----
 let wk=new Map(),wkAt=0,wkMsg='',wkErr=false;
 const mdhm=s=>s.slice(4,6)+'/'+s.slice(6,8)+' '+s.slice(8,10)+':'+s.slice(10,12);
@@ -211,7 +215,7 @@ function render(){
   $('list').innerHTML=html.join('');$('empty').hidden=!!html.length;
   $('carsum').textContent=cfg.cars.length?cfg.cars.join(', '):'전체';
   $('sel').textContent=`${cfg.airport==='ICN'?'인천공항':cfg.airport} · ${cfg.term?TERMN[cfg.term]:'전체 터미널'} · 수취대 ${cfg.cars.length?cfg.cars.join(','):'전체'} · ${html.length}편`;
-  $('upd').textContent=lastUpd?lastUpd+' 업데이트':''}
+  $('upd').textContent=lastUpd?lastUpd+' 업데이트':'';fidsLine()}
 const dayKey=()=>new Date().toLocaleDateString('sv-SE').replace(/-/g,'');
 function mergeDay(nd){   // 오늘(예정일 기준) 자료는 API에서 빠져도 이 기기에 보관해 계속 표시
   const today=dayKey();let old=[];
@@ -230,7 +234,7 @@ async function refresh(manual){if(busy)return;busy=true;$('rf').style.opacity=.5
   const before=$('upd').textContent;$('upd').textContent='⟳ 갱신 중';
   // 항공 자료와 작업자 기록을 동시에 받음
   try{const wp=fetchWorkers(manual);const nd=await fetchSnap();lastFetch=Date.now();await wp;const msgs=diffAlarms(nd);data=mergeDay(nd);lastUpd=new Date().toLocaleString('sv-SE').replace(/-/g,'.').slice(0,19);
-    const sl=snapLine();$('msg').textContent=sl.t+(wkMsg&&wkErr?' · '+wkMsg:'');$('msg').style.color=(sl.bad||wkErr)?'#f87171':'#7c8794';
+    const sl=snapLine();$('msg').textContent=[sl.t,wkErr?wkMsg:''].filter(Boolean).join(' · ');$('msg').style.color=(sl.bad||wkErr)?'#f87171':'#7c8794';
     render();if(cfg.alm.on)almFire(msgs);if(!scrolled){scrolled=true;goNow()}}
   catch(e){$('upd').textContent=before;$('msg').textContent=(manual?'조회 실패: ':'자동 갱신 실패: ')+e.message;$('msg').style.color='#f87171';if(!gsOK())openWin()}
   finally{busy=false;$('rf').style.opacity=1}}
