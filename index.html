@@ -35,6 +35,7 @@ header button{background:none;border:0;color:#fff;font-size:24px;padding:6px 8px
 .st{border-radius:6px;padding:3px 0;font-size:12px;font-weight:bold;color:#000}
 .s-wait{background:#9ca3af}.s-land{background:#60a5fa}.s-bf{background:#fbbf24}.s-bl{background:#4ade80}.s-cnl{background:#ef4444;color:#fff}
 .chg{display:block;font-size:10px;background:#b45309;color:#fff;border-radius:4px;margin-top:2px;padding:0 3px}
+.fs{display:inline-block;border-radius:5px;padding:1px 5px;margin-top:2px;font-size:11px;line-height:1.3;font-weight:bold;color:#000;white-space:nowrap}.fs-etc{background:#4b5563;color:#fff;white-space:normal}.fs-lnd{background:#60a5fa}.fs-arr{background:#4ade80}.fs-dly{background:#fb923c}.fs-div{background:#e879f9}.fs-cnl{background:#ef4444;color:#fff}
 #empty{padding:30px;text-align:center;color:#999}
 .win{position:fixed;inset:0;background:#000c;z-index:50;display:flex;align-items:flex-end;justify-content:center}
 .win[hidden]{display:none}
@@ -70,10 +71,10 @@ window.busyReset=()=>{live.clear();man.length=0;hide()};   // 조회가 끝나�
 let quiet=0;window.busyQuiet=ms=>{quiet=Date.now()+ms};   // 조회 직후 잠깐은 이어서 나가는 정리·동기화 통신을 표시하지 않음
 window.bgRun=async fn=>{bg++;try{return await fn()}finally{bg--}};   // 자동 갱신 등 뒤에서 도는 통신은 '작업 중' 표시를 띄우지 않음
 window.fetch=function(){const k=(bg>0||Date.now()<quiet||(arguments[1]&&arguments[1].quiet))?0:begin();let p;try{p=f.apply(null,arguments)}catch(e){if(k)end(k);throw e}return p.finally(()=>{if(k)end(k)})}})();</script>
-<header><img src="icon-192.png" alt=""><div><h1>세관전자택 수하물검색</h1><small>인천공항 도착 · 수하물 수취대 · X16</small></div><div class="sp"></div><button id="minst" title="홈 화면에 설치" hidden style="font-size:14px;background:#15803d;border-radius:8px;padding:6px 10px">📲 설치</button><button id="malm" type="button" title="알람 켜기/끄기" aria-label="알람 켜기/끄기" style="font-size:22px;background:none;border:0;box-shadow:none;padding:4px 6px;line-height:1"></button><button id="mset" title="설정">⚙</button></header>
+<header><img src="icon-192.png" alt=""><div><h1>세관전자택 수하물검색</h1><small>인천공항 도착 · 수하물 수취대 · X17</small></div><div class="sp"></div><button id="minst" title="홈 화면에 설치" hidden style="font-size:14px;background:#15803d;border-radius:8px;padding:6px 10px">📲 설치</button><button id="malm" type="button" title="알람 켜기/끄기" aria-label="알람 켜기/끄기" style="font-size:22px;background:none;border:0;box-shadow:none;padding:4px 6px;line-height:1"></button><button id="mset" title="설정">⚙</button></header>
 <div id="bar"><div><div class="t">수하물 수취대</div><div class="n" id="carsum">-</div></div><div class="t" style="flex:1;text-align:center;line-height:1.5"><div id="upd"></div><div id="fids" style="white-space:nowrap"></div></div><button id="tgall" title="투입구(작업자·작업시간) 전체 펼치기/접기">투입구</button><button id="rf" title="새로고침">⟳</button></div>
 <div id="sel"></div><div id="msg"></div>
-<div class="hd"><div>도착시간<br><span class="r">변경시간</span></div><div>편명</div><div>출발지</div><div>터미널</div><div>캐로셀<br><span style="color:#ffd84a">작업자</span></div><div>투입시작<br><span class="r">투입종료</span></div></div>
+<div class="hd"><div>도착시간<br><span class="r">변경시간</span></div><div>편명</div><div>출발지</div><div>터미널<br>상태</div><div>캐로셀<br><span style="color:#ffd84a">작업자</span></div><div>투입시작<br><span class="r">투입종료</span></div></div>
 <div id="list"></div><div id="empty" hidden>조건에 맞는 항공편이 없습니다.<br>⚙ 설정에서 터미널·수취대·드라이브 연동을 확인하세요.</div>
 
 <div class="win" id="win" hidden><div class="wbox"><div class="wbar"><b>⚙ 설정</b><button id="wclose">닫기</button></div><div class="wbody">
@@ -127,6 +128,16 @@ const fmtHM=s=>/^\d{12}/.test(s||'')?s.slice(8,10)+s.slice(10,12):'';
 const fmtFull=s=>/^\d{12}/.test(s||'')?s.slice(4,6)+'/'+s.slice(6,8)+' '+s.slice(8,10)+':'+s.slice(10,12):'';
 const toD=s=>new Date(+s.slice(0,4),+s.slice(4,6)-1,+s.slice(6,8),+s.slice(8,10),+s.slice(10,12));
 const statOf=r=>/결항|CNL/.test(r.remark||'')?'cnl':r.bagLast?'bl':r.bagFirst?'bf':r.land?'land':'wait';
+// 항공기 상태: 공항 자료의 비고(결항·회항·지연·착륙·도착)와 착륙·수하물 시각으로 판단. 모르는 비고는 글자 그대로 표시
+const flState=r=>{const m=String(r.remark||'').trim();
+  if(/결항|취소|CNL|CANCEL/i.test(m))return['결항','cnl'];
+  if(/회항|DIV/i.test(m))return['회항','div'];
+  if(r.bagFirst||r.bagLast||/도착|ARR/i.test(m))return['도착','arr'];
+  if(r.land||/착륙|LAND/i.test(m))return['착륙','lnd'];
+  if(/지연|DELAY/i.test(m))return['지연','dly'];
+  if(m)return[m,'etc'];
+  const e=String(r.est||r.sch||''),t=/^\d{12}/.test(e)?Date.parse(e.slice(0,4)+'-'+e.slice(4,6)+'-'+e.slice(6,8)+'T'+e.slice(8,10)+':'+e.slice(10,12)+':00+09:00'):0;
+  return t&&Date.now()-t>3600000?['미확인','etc']:['예정','etc']};   // 예정 시각이 1시간 넘게 지났는데 착륙 자료가 없으면 '예정'이라 하지 않음
 const STN={wait:'대기',land:'착륙',bf:'수하물시작',bl:'수하물종료',cnl:'결항'};
 const JR=Math.random(),jit=()=>JR*Math.min(40000,(cfg.every||3)*18000);
 const WORKLOG_URL='https://egkauto-sky.github.io/worklog/';
@@ -201,7 +212,7 @@ function render(){
     return `<div class="row s-${s}${n?' grp':''}"${n?` data-g="${esc(g)}"`:''}><div><div class="a">${fmtHM(r.sch)||'-'}</div><div class="b ${same?'same':''}">${fmtHM(r.est)||'-'}</div></div>
 <div><div class="fl">${esc(r.flight)}</div>${ch}</div>
 <div class="dest">${esc(r.dest||'')}</div>
-<div class="tm">${esc(TERMN[r.term]||r.term)}</div><div><div class="c">${esc(r.car||'-')}</div>${wkOf(r)}</div>
+<div class="tm">${esc(TERMN[r.term]||r.term)}<br>${(([t,k])=>`<span class="fs fs-${k}">${esc(t)}</span>`)(flState(r))}</div><div><div class="c">${esc(r.car||'-')}</div>${wkOf(r)}</div>
 <div class="bg"><div class="ld">${fmtHM(r.bagFirst)||'-'}</div><div class="l">${fmtHM(r.bagLast)||'-'}</div></div></div>`};
   const sub=x=>`<div class="row sub"><div></div><div></div><div></div><div class="tm cs2">투입구</div><div><div class="c">${esc(x.desk||'-')}</div><div class="wkr"><span class="wk${x.en?' dn':''}">${esc(x.w)}</span></div></div>
 <div class="bg"><div class="ld">${esc(x.st||'-')}</div><div class="l">${esc(x.en||'-')}</div></div></div>`;
