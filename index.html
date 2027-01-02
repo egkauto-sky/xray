@@ -20,7 +20,7 @@ header button{background:none;border:0;color:#fff;font-size:24px;padding:6px 8px
 #bar .t{font-size:11px;color:#bbb}#bar .n{font-size:22px;color:#ffd84a;font-weight:bold}
 #bar button{background:#1f3b2b;color:#6fe08c;border:1px solid #2f6b44;border-radius:8px;font-size:20px;padding:6px 12px}
 #sel{font-size:12px;color:#aaa;padding:4px 12px;background:#0a0a0a}
-.hd,.row{display:grid;grid-template-columns:14% 19% 1fr 13% 14% 15%;gap:2px;padding:6px 8px;align-items:center}
+.hd,.row{display:grid;grid-template-columns:14% 19% 1fr 15% 14% 13%;gap:2px;padding:6px 8px;align-items:center}
 .hd{background:#2a2a2a;font-size:11px;color:#ccc;text-align:center;position:sticky;top:60px;z-index:4;border-bottom:1px solid #555}
 .hd span.r{color:#ff6b6b}
 .row{border-bottom:1px solid #222;font-size:15px;text-align:center;line-height:1.3}
@@ -74,7 +74,7 @@ window.fetch=function(){const k=(bg>0||Date.now()<quiet||(arguments[1]&&argument
 <header><img src="icon-192.png" alt=""><div><h1>세관전자택 수하물검색</h1><small>인천공항 도착 · 수하물 수취대 · X17</small></div><div class="sp"></div><button id="minst" title="홈 화면에 설치" hidden style="font-size:14px;background:#15803d;border-radius:8px;padding:6px 10px">📲 설치</button><button id="malm" type="button" title="알람 켜기/끄기" aria-label="알람 켜기/끄기" style="font-size:22px;background:none;border:0;box-shadow:none;padding:4px 6px;line-height:1"></button><button id="mset" title="설정">⚙</button></header>
 <div id="bar"><div><div class="t">수하물 수취대</div><div class="n" id="carsum">-</div></div><div class="t" style="flex:1;text-align:center;line-height:1.5"><div id="upd"></div><div id="fids" style="white-space:nowrap"></div></div><button id="tgall" title="투입구(작업자·작업시간) 전체 펼치기/접기">투입구</button><button id="rf" title="새로고침">⟳</button></div>
 <div id="sel"></div><div id="msg"></div>
-<div class="hd"><div>도착시간<br><span class="r">변경시간</span></div><div>편명</div><div>출발지</div><div>터미널<br>상태</div><div>캐로셀<br><span style="color:#ffd84a">작업자</span></div><div>투입시작<br><span class="r">투입종료</span></div></div>
+<div class="hd"><div>도착시간<br><span class="r">변경시간</span></div><div>편명</div><div>출발지</div><div>투입시작<br><span class="r">투입종료</span></div><div>캐로셀<br><span style="color:#ffd84a">작업자</span></div><div>터미널<br>상태</div></div>
 <div id="list"></div><div id="empty" hidden>조건에 맞는 항공편이 없습니다.<br>⚙ 설정에서 터미널·수취대·드라이브 연동을 확인하세요.</div>
 
 <div class="win" id="win" hidden><div class="wbox"><div class="wbar"><b>⚙ 설정</b><button id="wclose">닫기</button></div><div class="wbody">
@@ -212,10 +212,10 @@ function render(){
     return `<div class="row s-${s}${n?' grp':''}"${n?` data-g="${esc(g)}"`:''}><div><div class="a">${fmtHM(r.sch)||'-'}</div><div class="b ${same?'same':''}">${fmtHM(r.est)||'-'}</div></div>
 <div><div class="fl">${esc(r.flight)}</div>${ch}</div>
 <div class="dest">${esc(r.dest||'')}</div>
-<div class="tm">${esc(TERMN[r.term]||r.term)}<br>${(([t,k])=>`<span class="fs fs-${k}">${esc(t)}</span>`)(flState(r))}</div><div><div class="c">${esc(r.car||'-')}</div>${wkOf(r)}</div>
-<div class="bg"><div class="ld">${fmtHM(r.bagFirst)||'-'}</div><div class="l">${fmtHM(r.bagLast)||'-'}</div></div></div>`};
-  const sub=x=>`<div class="row sub"><div></div><div></div><div></div><div class="tm cs2">투입구</div><div><div class="c">${esc(x.desk||'-')}</div><div class="wkr"><span class="wk${x.en?' dn':''}">${esc(x.w)}</span></div></div>
-<div class="bg"><div class="ld">${esc(x.st||'-')}</div><div class="l">${esc(x.en||'-')}</div></div></div>`;
+<div class="bg"><div class="ld">${fmtHM(r.bagFirst)||'-'}</div><div class="l">${fmtHM(r.bagLast)||'-'}</div></div>
+<div><div class="c">${esc(r.car||'-')}</div>${wkOf(r)}</div>
+<div class="tm">${esc(TERMN[r.term]||r.term)}<br>${(([t,k])=>`<span class="fs fs-${k}">${esc(t)}</span>`)(flState(r))}</div></div>`};
+  const sub=x=>`<div class="row sub"><div></div><div></div><div></div><div class="bg"><div class="ld">${esc(x.st||'-')}</div><div class="l">${esc(x.en||'-')}</div></div><div><div class="c">${esc(x.desk||'-')}</div><div class="wkr"><span class="wk${x.en?' dn':''}">${esc(x.w)}</span></div></div><div></div></div>`;
   const act=(r,ds)=>`<div class="actrow"><span class="al">근무일지 작성</span>${ds.map(d=>`<button type="button" class="ab" data-add="${esc([r.flight,r.sch,r.est||'',r.term,d,r.car||'',r.land||'',r.bagFirst||'',r.bagLast||''].join('|'))}">${esc(d)}</button>`).join('')}</div>`;
   for(const r of rows){
     const list=wkList(r);
