@@ -215,7 +215,7 @@ function render(){
 <div class="bg"><div class="ld">${fmtHM(r.bagFirst)||'-'}</div><div class="l">${fmtHM(r.bagLast)||'-'}</div></div>
 <div><div class="c">${esc(r.car||'-')}</div>${wkOf(r)}</div>
 <div class="tm">${esc(TERMN[r.term]||r.term)}<br>${(([t,k])=>`<span class="fs fs-${k}">${esc(t)}</span>`)(flState(r))}</div></div>`};
-  const sub=x=>`<div class="row sub"><div></div><div></div><div></div><div class="bg"><div class="ld">${esc(x.st||'-')}</div><div class="l">${esc(x.en||'-')}</div></div><div><div class="c">${esc(x.desk||'-')}</div><div class="wkr"><span class="wk${x.en?' dn':''}">${esc(x.w)}</span></div></div><div></div></div>`;
+  const sub=x=>`<div class="row sub"><div></div><div></div><div></div><div class="tm cs2">부착대</div><div><div class="c">${esc(x.desk||'-')}</div><div class="wkr"><span class="wk${x.en?' dn':''}">${esc(x.w)}</span></div></div><div class="bg"><div class="ld">${esc(x.st||'-')}</div><div class="l">${esc(x.en||'-')}</div></div></div>`;
   const act=(r,ds)=>`<div class="actrow"><span class="al">근무일지 작성</span>${ds.map(d=>`<button type="button" class="ab" data-add="${esc([r.flight,r.sch,r.est||'',r.term,d,r.car||'',r.land||'',r.bagFirst||'',r.bagLast||''].join('|'))}">${esc(d)}</button>`).join('')}</div>`;
   for(const r of rows){
     const list=wkList(r);
